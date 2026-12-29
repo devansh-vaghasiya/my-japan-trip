@@ -111,6 +111,4 @@ const PHOTOS = {
 };
 const src = (k, w = 960) => { const f = PHOTOS[k][0]; if (f.startsWith("own/")) return "photos/" + f.slice(4); const n = f.slice(3), e = encodeURIComponent(n); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${f[0]}/${f.slice(0, 2)}/${e}/${w}px-${e}`; };
 const page = k => PHOTOS[k][0].startsWith("own/") ? "" : "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(PHOTOS[k][0].slice(3));
-// Pictures that look right all year, for a second photo at longer stops.
-const ALWAYS = new Set("aizu fukuoka hakone izu hiroshima kagoshima kanazawa koyasan kumano kurashiki kyoto matsue naoshima nara nikko okinawa osaka tokyo yakushima yoshino yudanaka yufuin".split(" "));
-if (typeof module !== "undefined") module.exports = { PHOTOS, src, page, ALWAYS };
+if (typeof module !== "undefined") module.exports = { PHOTOS, src, page };

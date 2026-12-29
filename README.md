@@ -21,6 +21,7 @@ Plan a Japan trip around autumn leaves, cherry blossom, snow or summer. Tap the 
 - `src/score.js`: turns a route into the checklist and points
 - `src/budget.js`, `src/budget-view.js`: typical prices, what each choice costs, and the budget window
 - `src/photos.js`: a photo for each place in each season, with credits
+- `src/shots.js`: a photo for every day, tied to the line of the plan it shows. No photo repeats in a trip. `test/photos.html` shows them all beside their plans
 - `src/app.js`, `src/app.css`: the app
 
 No accounts, no tracking, no build step. `node test/run.js` runs the checks.

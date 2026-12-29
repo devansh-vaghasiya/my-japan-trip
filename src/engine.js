@@ -99,17 +99,17 @@ function ranked(s, o) {
 }
 function days(route, o) {
   const out = [], last = route.stops.length - 1; let prev = null;
-  const am = (s, n) => thing(PLANS[s.id].am[n % PLANS[s.id].am.length], "8:30");
+  const am = (s, n) => ({ ...thing(PLANS[s.id].am[n % PLANS[s.id].am.length], "8:30"), w: `${s.id}:m${n % PLANS[s.id].am.length}` }); // w says which line of the plans this is, so a photo can match it
   route.stops.forEach((s, i) => {
     const R = ranked(s, o), P = PLANS[s.id], early = s.h > 3.5, go = i ? (early ? 9 : 10.5) : 13.5, there = go + half(s.h), list = [];
     if (i && !early) list.push({ ...am(prev, 0), from: prev.p.n });
-    if (!i) list.push({ at: "12:00", a: `Land in ${GATES[route.gIn][0]}`, d: "Passport, bags, some cash and a train card" }); list.push({ at: clock(go), a: `${s.by} to ${s.p.n}`, d: early ? "Buy a station lunch box for the ride" : "", h: s.h, go: 1 }); if (there > 14) list.push({ at: clock(Math.ceil(there * 2) / 2), a: "Check in and drop your bags", d: i ? "" : "Then a slow walk round the block" });
-    const keep = there <= 13.5 ? 3 : there <= 16 ? 2 : 1; P.arr.slice(3 - keep).forEach((x, j) => { const base = [14, 16, 18.5][3 - keep + j]; list.push(thing(x, clock(Math.max(base, Math.ceil((there + (there > 14 ? 1 : .5)) * 2) / 2)))); });
+    if (!i) list.push({ at: "12:00", a: `Land in ${GATES[route.gIn][0]}`, d: "Passport, bags, some cash and a train card", w: "x:" + route.gIn }); list.push({ at: clock(go), a: `${s.by} to ${s.p.n}`, d: early ? "Buy a station lunch box for the ride" : "", h: s.h, go: 1 }); if (there > 14) list.push({ at: clock(Math.ceil(there * 2) / 2), a: "Check in and drop your bags", d: i ? "" : "Then a slow walk round the block" });
+    const keep = there <= 13.5 ? 3 : there <= 16 ? 2 : 1; P.arr.slice(3 - keep).forEach((x, j) => { const base = [14, 16, 18.5][3 - keep + j]; list.push({ ...thing(x, clock(Math.max(base, Math.ceil((there + (there > 14 ? 1 : .5)) * 2) / 2))), w: `${s.id}:a${3 - keep + j}` }); });
     out.push({ t: s.from, s, i, first: true, title: i ? "Moving on" : "Arrival", list });
-    for (let k = 1; k < s.n; k++) { const j = R.out[k], d = j === undefined ? null : P.days[j]; out.push({ t: s.from + k * DAY, s, i, k, plan: j, more: R.more(k), title: d ? d[0] : "A free day", list: d ? d[3].map((x, q) => thing(x, CLOCK[q])) : [thing("Sleep in|No plans at all", "9:30"), thing("Go back to your favourite spot|There's always one", "11:00"), thing("Long lunch|Wherever smells best", "13:00"), thing("Hot spring or a park bench|Your call", "15:30"), thing("Dinner|Ask your host where they'd go", "18:30")] }); }
+    for (let k = 1; k < s.n; k++) { const j = R.out[k], d = j === undefined ? null : P.days[j]; out.push({ t: s.from + k * DAY, s, i, k, plan: j, more: R.more(k), title: d ? d[0] : "A free day", list: d ? d[3].map((x, q) => ({ ...thing(x, CLOCK[q]), w: `${s.id}:d${j}.${q}` })) : [thing("Sleep in|No plans at all", "9:30"), { ...thing("Go back to your favourite spot|There's always one", "11:00"), w: s.id + ":*" }, thing("Long lunch|Wherever smells best", "13:00"), thing("Hot spring or a park bench|Your call", "15:30"), thing("Dinner|Ask your host where they'd go", "18:30")] }); }
     prev = s;
   });
-  const e = route.stops[last], L = []; if (route.home <= 3.5) L.push(am(e, PLANS[e.id].am.length - 1)); if (route.home <= 3.5) L.push({ at: "10:00", a: "Last bits of shopping", d: "Tea, sweets, something you've been eyeing all week" }); L.push({ at: route.home <= 3.5 ? "11:00" : "8:00", a: `To ${GATES[route.gOut][0]} airport`, d: route.home > 3.5 ? "A long way: fly in the evening, or sleep near the airport" : "Be there three hours before you fly", h: route.home, go: 1 });
+  const e = route.stops[last], L = []; if (route.home <= 3.5) L.push(am(e, PLANS[e.id].am.length - 1)); if (route.home <= 3.5) L.push({ at: "10:00", a: "Last bits of shopping", d: "Tea, sweets, something you've been eyeing all week" }); L.push({ at: route.home <= 3.5 ? "11:00" : "8:00", a: `To ${GATES[route.gOut][0]} airport`, d: route.home > 3.5 ? "A long way: fly in the evening, or sleep near the airport" : "Be there three hours before you fly", h: route.home, go: 1, w: "x:" + route.gOut });
   out.push({ t: route.end, home: true, h: route.home, title: "Home", list: L }); return out;
 }
 
