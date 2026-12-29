@@ -113,10 +113,6 @@ function days(route, o) {
   out.push({ t: route.end, home: true, h: route.home, title: "Home", list: L }); return out;
 }
 
-// Yen per person per day for rooms, food, and tickets with local transport; and per hour of travel between places.
-const STYLES = { simple: ["Simple", 6000, 3000, 1800], comfy: ["Comfortable", 11000, 4500, 2500], treat: ["A treat", 22000, 9000, 4000] }, PER_HOUR = 3000, CAR_DAY = 20000;
-function cost(route, o, style, people) { const [, r, f, x] = STYLES[style], cars = o.car ? route.stops.filter(s => s.p.car || s.p.like[0] >= 8).reduce((a, s) => a + s.n, 0) : 0; return Math.round((r * route.nights + (f + x) * (route.nights + 1) + PER_HOUR * route.hours + cars * CAR_DAY / Math.min(people, 5)) / 5000) * 5000; }
-
 // Days left for seeing things once travel is taken out, counting a day as nine useful hours.
 const sightseeing = r => Math.max(0, Math.floor(r.nights - r.hours / 9 + .15));
 
@@ -126,4 +122,4 @@ function pack(route) {
   L.push(wet > 150 ? "A proper rain jacket, not just an umbrella" : "A small umbrella"); L.push("Shoes that slip off easily: temples and inns ask you to"); if (route.stops.some(s => s.p.like[3] >= 9)) L.push("Walking shoes with some tread"); if (route.stops.some(s => s.p.like[4] >= 9)) L.push("A small towel for the hot springs");
   return { hi, lo, list: L };
 }
-if (typeof module !== "undefined") module.exports = { plan, scan, range, slip, days, cost, pack, weather, show, gap, fade, most, sightseeing, ranked, SEASONS, DEFAULTS, MAPS, BY, HOLS, DAY, iso, fromIso, utc, STYLES, fit };
+if (typeof module !== "undefined") module.exports = { plan, scan, range, slip, days, pack, weather, show, gap, fade, most, sightseeing, ranked, SEASONS, DEFAULTS, MAPS, BY, HOLS, DAY, iso, fromIso, utc, fit };
