@@ -1,5 +1,5 @@
 // Picks the places, the order and the dates. No page code in here, so it can be tested on its own.
-if (typeof require !== "undefined") Object.assign(globalThis, require("./places.js"));
+if (typeof require !== "undefined") Object.assign(globalThis, require("./places.js"), require("./plans.js"));
 const DAY = 864e5, utc = (y, m, d) => Date.UTC(y, m - 1, d), iso = t => new Date(t).toISOString().slice(0, 10), fromIso = s => Date.parse(s + "T00:00:00Z");
 const BY = Object.fromEntries(PLACES.map(p => [p.id, p]));
 const SEASONS = {
@@ -39,12 +39,14 @@ function hours(car) {
 }
 const MAPS = { false: hours(false), true: hours(true) };
 
-const DEFAULTS = { season: "leaves", likes: ["c", "s", "f", "w"], nights: 13, inn: "tyo", out: "same", quiet: true, easy: true, car: false, veg: false, date: "", must: [], skip: [] };
+const DEFAULTS = { season: "leaves", likes: ["c", "s", "f", "w"], nights: 13, inn: "tyo", out: "same", quiet: true, easy: true, car: false, veg: false, date: "", must: [], skip: [], stay: {}, alt: {} };
 const fit = (p, o) => { const v = o.likes.length ? o.likes.map(k => p.like[LIKES.findIndex(l => l[0] === k)]) : p.like; return v.reduce((a, b) => a + b, 0) / v.length * .5 + Math.max(...v) * .5; };
 
+// The rules every route follows: a fewest-nights limit for each place, a limit on stops, and a price on every hour of travel.
+const most = (N, o) => Math.max(o.must.length, Math.max(1, Math.round(N / 2.5)));
 function plan(o, start, width = 40) {
-  const { H } = MAPS[!!o.car], N = o.nights, gIn = o.inn, gOut = o.out === "same" ? o.inn : o.out, days = N + 1;
-  const places = PLACES.filter(p => !o.skip.includes(p.id) && H[gIn][p.id] < 90), idx = o.likes.map(k => LIKES.findIndex(l => l[0] === k)), hard = o.easy ? 1.45 : .85;
+  const { H } = MAPS[!!o.car], N = o.nights, gIn = o.inn, gOut = o.out === "same" ? o.inn : o.out, days = N + 1, cap = most(N, o);
+  const places = PLACES.filter(p => !o.skip.includes(p.id) && H[gIn][p.id] < 90), idx = o.likes.map(k => LIKES.findIndex(l => l[0] === k)), hard = o.easy ? 1.8 : 1.2;
   const night = places.map(p => { const f = fit(p, o); return Array.from({ length: N }, (_, d) => {
     const t = start + d * DAY, w = weather(p, t), s = show(p, o.season, t);
     let v = f * (o.season === "any" ? .75 + .5 * s : .42 + 1.0 * s) + (o.quiet ? (p.quiet - 5) * .4 : 0);
@@ -54,15 +56,15 @@ function plan(o, start, width = 40) {
   for (let u = 0; u < N; u++) {
     const seen = new Map(); for (const s of beams[u].sort((a, b) => b.score - a.score)) { const k = [...s.path].sort().join() + s.at; if (!seen.has(k)) seen.set(k, s); if (seen.size >= width) break; }
     for (const s of seen.values()) for (let i = 0; i < places.length; i++) {
-      const p = places[i]; if (s.path.includes(p.id)) continue; const h = H[s.at][p.id]; let v = 0, cov = 0;
+      const p = places[i]; if (s.path.includes(p.id) || s.path.length >= cap) continue; const [low, good] = STAY[p.id], want = o.stay[p.id], h = H[s.at][p.id]; let v = 0, cov = 0;
       const c2 = s.cov.map((c, k) => { const b = Math.max(c, p.like[idx[k]]); cov += b - c; return b; });
-      for (let n = 1; n <= p.max && u + n <= N; n++) {
-        v += night[i][u + n - 1] * (1 - (n - 1) / (p.max + .8));
-        let sc = s.score + v + cov * 1.1 - h * hard - 2 - Math.max(0, h - 4) * 2 - (n === 1 && p.max > 1 ? (u ? 2.2 : .6) : 0) + (o.must.includes(p.id) ? (n < Math.min(2, p.max) ? 24 : 40) : 0);
+      for (let n = 1; n <= Math.max(p.max, want || 0) && u + n <= N; n++) {
+        v += night[i][u + n - 1] * (1 - (n - 1) / (p.max + .8)); if (want ? n !== want : n < low) continue;
+        let sc = s.score + v + cov * 1.1 - h * hard - 2 - Math.max(0, h - 4) * 2 - Math.max(0, good - n) * 2 + (o.must.includes(p.id) ? 40 : 0);
         if (u + n === N) sc -= H[p.id][gOut] * hard + Math.max(0, H[p.id][gOut] - 3) * 2.5;
         beams[u + n].push({ at: p.id, path: [...s.path, p.id], n: [...s.n, n], score: sc, cov: c2, h: s.h + h });
       } } }
-  const top = beams[N].sort((a, b) => b.score - a.score)[0]; if (!top) return null;
+  const top = beams[N].filter(s => o.must.every(m => s.path.includes(m)) && Object.keys(o.stay).every(m => !o.must.includes(m) || s.path.includes(m))).sort((a, b) => b.score - a.score)[0]; if (!top) return null;
   let d = 0, prev = gIn; const stops = top.path.map((id, i) => { const p = BY[id], n = top.n[i], a = start + d * DAY, S = Array.from({ length: n }, (_, k) => show(p, o.season, a + k * DAY)); d += n;
     const st = { id, p, n, from: a, to: a + n * DAY, h: +H[prev][id].toFixed(1), by: MAPS[!!o.car].via[prev][id] || (id === "naoshima" || id === "yakushima" ? "Train and ferry" : "Train or bus"), show: S.reduce((x, y) => x + y, 0) / n }; prev = id; return st; });
   let score = top.score; if (o.quiet) for (const [a, b, c, e] of HOLS) for (let k = 0; k < days; k++) if (gap([a, b, c, e], start + k * DAY) === 0) score -= .5;
@@ -84,25 +86,39 @@ function slip(route, o, shift) {
     return { s, v, alt }; });
 }
 
-// Fill each day with half-days that suit the traveller, the season and the month.
+// The timed plan. Moving days keep the morning in the old place and the afternoon and evening in the new one.
+const CLOCK = ["8:30", "10:30", "12:30", "14:00", "16:00", "18:30"], clock = h => `${Math.floor(h)}:${h % 1 ? "30" : "00"}`, half = h => Math.max(.5, Math.round(h * 2) / 2);
+const thing = (x, at) => { const m = x.match(/^@(\d+:\d+) (.*)$/), [a, d] = (m ? m[2] : x).split("|"); return { at: m ? m[1] : at, a, d: d || "" }; };
+function open4(code, p, t) { if (!code) return true; const m = new Date(t).getUTCMonth() + 1; if (/^[3-9XV]+$/.test(code)) return code.includes(m < 10 ? String(m) : m === 10 ? "X" : m === 11 ? "V" : "D"); return (code.includes("L") && fade(p.leaf, t, 9) > .4) || (code.includes("B") && fade(p.bloom, t, 4) > .3) || (code.includes("S") && [12, 1, 2, 3].includes(m)) || (code.includes("G") && m >= 6 && m <= 9); }
+// The best full-day plans for a stay, in order. o.alt remembers any the traveller has changed.
+function ranked(s, o) {
+  const worth = d => [...d[1]].reduce((x, k) => x + (o.likes.includes(k) ? 1 : .2), 0) / Math.sqrt(d[1].length) + (/^[LBSG]+$/.test(d[2]) ? 1.6 : 0), L = PLANS[s.id].days, ok = t => L.map((d, i) => i).filter(i => open4(L[i][2], s.p, t));
+  const best = t => ok(t).sort((a, b) => worth(L[b]) - .12 * b - worth(L[a]) + .12 * a), used = new Set(), out = [];
+  for (let k = 1; k < s.n; k++) { const t = s.from + k * DAY, w = o.alt[s.id + k], B = best(t), i = w !== undefined && B.includes(w) ? w : B.find(i => !used.has(i) && !Object.entries(o.alt).some(([q, v]) => q !== s.id + k && q.startsWith(s.id) && v === i)); out[k] = i; if (i !== undefined) used.add(i); }
+  return { out, more: k => best(s.from + k * DAY).filter(i => !used.has(i)) };
+}
 function days(route, o) {
-  const out = [];
+  const out = [], last = route.stops.length - 1; let prev = null;
+  const am = (s, n) => thing(PLANS[s.id].am[n % PLANS[s.id].am.length], "8:30");
   route.stops.forEach((s, i) => {
-    const used = new Set(), fits = (a, t) => { const c = a[3]; if (!c) return true; const m = new Date(t).getUTCMonth() + 1, code = m < 10 ? String(m) : m === 10 ? "X" : m === 11 ? "V" : "D";
-      if (/^[3-9XV]+$/.test(c)) return c.includes(code); return (c.includes("L") && fade(s.p.leaf, t, 9) > .4) || (c.includes("B") && fade(s.p.bloom, t, 4) > .3) || (c.includes("S") && [12, 1, 2, 3].includes(m)) || (c.includes("G") && [6, 7, 8, 9].includes(m)); };
-    const EARLY = /before|first|opening|dawn|at seven|empty last/i, LATE = /night|dusk|after dark|by lantern|evening/i, worth = a => [...a[2]].reduce((x, k) => x + (o.likes.includes(k) ? 1 : .15), 0) / Math.sqrt(a[2].length) + (a[3] && /[LBSG]/.test(a[3]) ? 1.2 : 0) + (a[1] === 2 ? .25 : 0) - s.p.do.indexOf(a) * .09;
-    for (let k = 0; k < s.n; k++) {
-      const t = s.from + k * DAY; let room = k ? 2 : i ? (s.h <= 4 ? 1 : 0) : 0; const list = [];
-      while (room > 0) { const a = s.p.do.filter(a => !used.has(a) && a[1] <= room && fits(a, t) && (k || !EARLY.test(a[0])) && (!/empty last/.test(a[0]) || k === s.n - 1)).sort((x, y) => worth(y) + (!k && LATE.test(y[0]) ? .6 : 0) - worth(x) - (!k && LATE.test(x[0]) ? .6 : 0) || s.p.do.indexOf(x) - s.p.do.indexOf(y))[0]; if (!a) break; used.add(a); list.push(a[0]); room -= a[1]; }
-      list.sort((x, y) => (EARLY.test(y) - LATE.test(y)) - (EARLY.test(x) - LATE.test(x)));
-      out.push({ t, s, i, first: !k, list, slow: k > 0 && room > 0 });
-    } });
-  out.push({ t: route.end, home: true, h: route.home }); return out;
+    const R = ranked(s, o), P = PLANS[s.id], early = s.h > 3.5, go = i ? (early ? 9 : 10.5) : 13.5, there = go + half(s.h), list = [];
+    if (i && !early) list.push({ ...am(prev, 0), from: prev.p.n });
+    if (!i) list.push({ at: "12:00", a: `Land in ${GATES[route.gIn][0]}`, d: "Passport, bags, some cash and a train card" }); list.push({ at: clock(go), a: `${s.by} to ${s.p.n}`, d: early ? "Buy a station lunch box for the ride" : "", h: s.h, go: 1 }); if (there > 14) list.push({ at: clock(Math.ceil(there * 2) / 2), a: "Check in and drop your bags", d: i ? "" : "Then a slow walk round the block" });
+    const keep = there <= 13.5 ? 3 : there <= 16 ? 2 : 1; P.arr.slice(3 - keep).forEach((x, j) => { const base = [14, 16, 18.5][3 - keep + j]; list.push(thing(x, clock(Math.max(base, Math.ceil((there + (there > 14 ? 1 : .5)) * 2) / 2)))); });
+    out.push({ t: s.from, s, i, first: true, title: i ? "Moving on" : "Arrival", list });
+    for (let k = 1; k < s.n; k++) { const j = R.out[k], d = j === undefined ? null : P.days[j]; out.push({ t: s.from + k * DAY, s, i, k, plan: j, more: R.more(k), title: d ? d[0] : "A free day", list: d ? d[3].map((x, q) => thing(x, CLOCK[q])) : [thing("Sleep in|No plans at all", "9:30"), thing("Go back to your favourite spot|There's always one", "11:00"), thing("Long lunch|Wherever smells best", "13:00"), thing("Hot spring or a park bench|Your call", "15:30"), thing("Dinner|Ask your host where they'd go", "18:30")] }); }
+    prev = s;
+  });
+  const e = route.stops[last], L = []; if (route.home <= 3.5) L.push(am(e, PLANS[e.id].am.length - 1)); if (route.home <= 3.5) L.push({ at: "10:00", a: "Last bits of shopping", d: "Tea, sweets, something you've been eyeing all week" }); L.push({ at: route.home <= 3.5 ? "11:00" : "8:00", a: `To ${GATES[route.gOut][0]} airport`, d: route.home > 3.5 ? "A long way: fly in the evening, or sleep near the airport" : "Be there three hours before you fly", h: route.home, go: 1 });
+  out.push({ t: route.end, home: true, h: route.home, title: "Home", list: L }); return out;
 }
 
 // Yen per person per day for rooms, food, and tickets with local transport; and per hour of travel between places.
 const STYLES = { simple: ["Simple", 6000, 3000, 1800], comfy: ["Comfortable", 11000, 4500, 2500], treat: ["A treat", 22000, 9000, 4000] }, PER_HOUR = 3000, CAR_DAY = 20000;
 function cost(route, o, style, people) { const [, r, f, x] = STYLES[style], cars = o.car ? route.stops.filter(s => s.p.car || s.p.like[0] >= 8).reduce((a, s) => a + s.n, 0) : 0; return Math.round((r * route.nights + (f + x) * (route.nights + 1) + PER_HOUR * route.hours + cars * CAR_DAY / Math.min(people, 5)) / 5000) * 5000; }
+
+// Days left for seeing things once travel is taken out, counting a day as nine useful hours.
+const sightseeing = r => Math.max(0, Math.floor(r.nights - r.hours / 9 + .15));
 
 function pack(route) {
   let hi = -99, lo = 99, wet = 0, snow = 0; for (const s of route.stops) for (let k = 0; k < s.n; k++) { const w = weather(s.p, s.from + k * DAY); hi = Math.max(hi, w.hi); lo = Math.min(lo, w.lo); wet = Math.max(wet, w.mm); if (w.lo < 0 && fade(s.p.snow, s.from, 5) > 0) snow = 1; }
@@ -110,4 +126,4 @@ function pack(route) {
   L.push(wet > 150 ? "A proper rain jacket, not just an umbrella" : "A small umbrella"); L.push("Shoes that slip off easily: temples and inns ask you to"); if (route.stops.some(s => s.p.like[3] >= 9)) L.push("Walking shoes with some tread"); if (route.stops.some(s => s.p.like[4] >= 9)) L.push("A small towel for the hot springs");
   return { hi, lo, list: L };
 }
-if (typeof module !== "undefined") module.exports = { plan, scan, range, slip, days, cost, pack, weather, show, gap, fade, SEASONS, DEFAULTS, MAPS, BY, HOLS, DAY, iso, fromIso, utc, STYLES, fit };
+if (typeof module !== "undefined") module.exports = { plan, scan, range, slip, days, cost, pack, weather, show, gap, fade, most, sightseeing, ranked, SEASONS, DEFAULTS, MAPS, BY, HOLS, DAY, iso, fromIso, utc, STYLES, fit };

@@ -14,7 +14,8 @@ function checklist(r, o) {
   add("calm", "Days clear of holiday rush", N + 1 - Math.min(hol, N + 1), N + 1, N + 1, 12);
   add("mild", "Days of comfortable weather", mild, N, Math.ceil(N * .8), 10);
   const legs = [...r.stops.map(s => s.h), r.home]; add("short", "Journeys under four hours", legs.filter(h => h <= 4).length, legs.length, legs.length - 1, 10);
-  add("pace", "Stops with two nights or more", r.stops.filter(s => s.n > 1 || s.p.max === 1).length, r.stops.length, r.stops.length, 6);
+  add("sight", "Days left for sightseeing, after travel", sightseeing(r), N, Math.ceil(N * .8), 14);
+  const roomy = r.stops.filter(s => s.n >= STAY[s.id][1]).length; add("pace", "Places with enough nights", roomy, r.stops.length, Math.max(1, r.stops.length - 1), 12);
   const max = L.reduce((a, x) => a + x.pts, 0), points = Math.round(L.reduce((a, x) => a + x.pts * Math.min(1, x.got / (x.goal || 1)), 0) / max * 100);
   return { items: L, points, days: L[0].got, of: N, done: L.filter(x => x.ok).length };
 }
@@ -26,7 +27,10 @@ function fixFor(id, all, now) { let b = null; for (const x of all) { const i = x
 // Places that could replace a stop, with what each would do to the score.
 function swaps(o, t, id, n = 3) {
   const now = play(o, t), here = now.r.stops.map(s => s.id), H = MAPS[!!o.car].H, s = now.r.stops.find(x => x.id === id);
-  const near = PLACES.filter(p => !here.includes(p.id) && !o.skip.includes(p.id)).map(p => ({ p, v: fit(p, o) + 5 * show(p, o.season, s.from) - .8 * Math.min(...here.filter(x => x !== id).map(x => H[x][p.id])) })).sort((a, b) => b.v - a.v).slice(0, 7);
-  return near.map(({ p }) => { const q = { ...o, must: [...new Set([...o.must.filter(x => x !== id), ...here.filter(x => x !== id), p.id])], skip: [...new Set([...o.skip, id])] }, x = play(q, t); return { p, x, dp: x.points - now.points, dd: x.days - now.days, o: q }; }).filter(x => x.x.r.stops.some(s => s.id === x.p.id)).sort((a, b) => b.x.points - a.x.points || b.x.days - a.x.days).slice(0, n);
+  const near = PLACES.filter(p => !here.includes(p.id) && !o.skip.includes(p.id)).map(p => ({ p, v: fit(p, o) + 5 * show(p, o.season, s.from) - .8 * Math.min(...here.filter(x => x !== id).map(x => H[x][p.id])) })).sort((a, b) => b.v - a.v).slice(0, 10);
+  const stay = Object.fromEntries(Object.entries(o.stay).filter(([k]) => k !== id));
+  const go = keep => near.map(({ p }) => { const q = { ...o, stay: keep ? stay : {}, must: [...new Set([...o.must.filter(x => x !== id), ...(keep ? here.filter(x => x !== id) : []), p.id])], skip: [...new Set([...o.skip, id])] }, x = play(q, t); if (!x) return null; return { p, x, dp: x.points - now.points, dd: x.days - now.days, o: q, moves: !here.every(h => h === id || x.r.stops.some(s => s.id === h)) }; }).filter(x => x && x.x.r.stops.some(s => s.id === x.p.id)).sort((a, b) => b.x.points - a.x.points || b.x.days - a.x.days).slice(0, n);
+  const a = go(true); // if nothing slots in with every other stop kept, let the others shift
+  return a.length ? a : go(false);
 }
 if (typeof module !== "undefined") module.exports = { ...(typeof require !== "undefined" ? require("./engine.js") : {}), checklist, play, covered, fixFor, swaps, better };

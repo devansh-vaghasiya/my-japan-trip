@@ -8,12 +8,13 @@ Plan a Japan trip around autumn leaves, cherry blossom, snow or summer. Tap the 
 
 1. **Season** and **likes**: pick what you want to see and what you love.
 2. **Dates**: every day on the calendar shows how many of your days would be in season. Tap one and the checklist scores it: days in season, what happens if the season moves a week, holiday rush, weather, travel and pace. Any line that isn't ticked offers a date that fixes it.
-3. **Route**: the map and your stops. Swap one and see what it does to your score.
-4. **Days** and **Pack**: a card for each day, then a list to tick off. Share it as a link or add it to your calendar.
+3. **Route**: one line on the map, from stop 1 to the last. Change how long you stay or swap a stop, and see what it does to your score. Every route keeps a few rules: a minimum stay in each place (three nights for Kyoto), a limit on how many places fit, and at least four days in five for sightseeing.
+4. **Days** and **Pack**: each day planned by the hour, with other days to choose from, then a list to tick off. Share it as a link or add it to your calendar.
 
 ## Inside
 
-- `src/places.js`: 34 places with interests, season dates, things to do, food, weather and travel times
+- `src/places.js`: 34 places with interests, season dates, food, weather and travel times
+- `src/plans.js`: how long to stay in each place, and nearly 800 things to do, by the hour
 - `src/engine.js`: finds the best route for a landing date
 - `src/score.js`: turns a route into the checklist and points
 - `src/photos.js`: a photo for each place in each season, with credits
