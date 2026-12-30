@@ -2,18 +2,18 @@
 // First, Devansh's. The photos are his, in photos/trip/.
 // via: points the journey to a stop passes through, as [lon, lat]. by: how he got there. side: where the name sits beside its pin.
 const TRIP = [
-  { n: "Uozu", d: 7, by: "train", at: [137.4, 36.83], pics: ["sea"], side: -1, t: "I changed trains in Tokyo, picked up a car on the far coast, and ended up in a fishing town nobody had told me about." },
-  { n: "Nissekiji", d: 8, by: "car", at: [137.41, 36.665], pics: ["temple"], t: "A temple built around a god carved into the cliff, lit by candles from below." },
-  { n: "Kurobe Gorge", d: 8, by: "car", at: [137.585, 36.815], pics: ["bridge", "aqueduct", "rails"], t: "An open train, forty-one tunnels, and a river so turquoise it looked like a mistake." },
-  { n: "Takayama", d: 9, by: "car", at: [137.255, 36.14], pics: ["pagoda", "daifuku"], t: "South with the heater on and the windows down. Then an orange, in a soft rice cake." },
-  { n: "Shirakawa-go", d: 10, by: "car", at: [136.906, 36.257], pics: ["viewpoint"], side: -1, t: "The village on all the calendars. It deserved the photo." },
-  { n: "Ainokura", d: 10, by: "car", at: [136.935, 36.426], pics: ["house"], side: -1, t: "One valley further. Twenty of the same houses, and nobody taking pictures." },
-  { n: "Magome", d: 11, by: "car", at: [137.568, 35.527], pics: ["dusk", "parfait"], side: -1, t: "An old road over the mountains starts here. A chestnut parfait first, for strength." },
-  { n: "The Nakasendo", d: 11, by: "walk", at: [137.596, 35.577], pics: ["trail", "shiba", "stream", "kettle", "board"], t: "Eight kilometres through the forest on foot, ringing the bells for the bears. Tea by a fire on the way." },
-  { n: "Mount Kurama", d: 13, by: "train", at: [135.771, 35.118], pics: ["kurama", "steps"], side: 1, t: "I gave the car back and took the train to Kyoto. Then I went round the back of it, over a mountain." },
-  { n: "Nara", d: 14, by: "train", at: [135.843, 34.685], pics: ["deer", "inari"], side: 1, t: "The deer run the place. On the way back, a few thousand orange gates." },
-  { n: "Arashiyama", d: 15, by: "train", at: [135.674, 35.016], pics: ["lunch", "leaves"], side: -1, t: "Lunch the way monks eat it. I'm vegetarian, and for once the whole menu was mine." },
-  { n: "Mount Fuji", d: 16, by: "bus", at: [138.765, 35.51], pics: ["fuji", "cone", "ramen"], side: -1, t: "There on the first evening. Gone all the next day. Back for my last morning." }
+  { n: "Uozu", d: 7, by: "train", at: [137.4, 36.83], pics: ["sea"], side: -1, t: "A fishing town of about 37,500 people. I picked it because it has the sea on one side and 3,000-metre mountains on the other." },
+  { n: "Nissekiji", d: 8, by: "car", at: [137.41, 36.665], pics: ["temple"], t: "A temple built against a cliff, with a guardian god about three metres tall cut into the rock. He is said to date from the year 725." },
+  { n: "Kurobe Gorge", d: 8, by: "car", at: [137.585, 36.815], pics: ["bridge", "aqueduct", "rails"], t: "I took the open train up the gorge. The line is 20 km long, and it was laid in the 1920s to carry cement to the power stations." },
+  { n: "Takayama", d: 9, by: "car", at: [137.255, 36.14], pics: ["pagoda", "daifuku"], t: "I drove about 130 km south to this old merchant town. I'd planned to see the government house, but spent the afternoon by the river and in the sweet shops." },
+  { n: "Shirakawa-go", d: 10, by: "car", at: [136.906, 36.257], pics: ["viewpoint"], side: -1, t: "About 1,450 people live here, and the village had around two million visits in 2024. I went early and climbed up to the viewpoint." },
+  { n: "Ainokura", d: 10, by: "car", at: [136.935, 36.426], pics: ["house"], side: -1, t: "It's 45 minutes further north, with about twenty of the same thatched houses and far fewer visitors. This is the one I had come to see." },
+  { n: "Magome", d: 11, by: "car", at: [137.568, 35.527], pics: ["dusk", "parfait"], side: -1, t: "One of 69 post towns on the Nakasendo, the old mountain road between Kyoto and Tokyo. I got here late, and had a chestnut parfait before the walk." },
+  { n: "The Nakasendo", d: 11, by: "walk", at: [137.596, 35.577], pics: ["trail", "shiba", "stream", "kettle", "board"], t: "I walked the 8 km to Tsumago, ringing the bells that warn off bears. There's a teahouse on the way where volunteers make tea for free." },
+  { n: "Mount Kurama", d: 13, by: "train", at: [135.771, 35.118], pics: ["kurama", "steps"], side: 1, t: "I returned the car and took the train to Kyoto. Half an hour north of the city, a path crosses this mountain over bare cedar roots." },
+  { n: "Nara", d: 14, by: "train", at: [135.843, 34.685], pics: ["deer", "inari"], side: 1, t: "Deer walk freely around the park, and the bronze Buddha here is about 15 metres tall. I stopped at Fushimi Inari's orange gates on the way back." },
+  { n: "Arashiyama", d: 15, by: "train", at: [135.674, 35.016], pics: ["lunch", "leaves"], side: -1, t: "It rained, so I had lunch inside a Zen temple. The monks' food has no meat or fish in it, which made it easy for me as a vegetarian." },
+  { n: "Mount Fuji", d: 16, by: "bus", at: [138.765, 35.51], pics: ["fuji", "cone", "ramen"], side: -1, t: "I stayed two nights in case of cloud. The mountain was out on the first evening, hidden the next day, and clear again on my last morning." }
 ];
 const T0 = [140.39, 35.77], TEND = { by: "bus", at: T0 }, TK = [139.77, 35.71], KY = [135.76, 34.985], NG = [136.88, 35.17], TA = i => TRIP[i].at;
 // The roads and railways as pieces, so going back the way he came draws the same line again, not a second one beside it. A minus runs a piece backwards.
@@ -39,7 +39,7 @@ const lineD = P => "M" + P.map(q => q.map(v => v.toFixed(2)).join(" ")).join("L"
 function hisTrip() {
   const pic = (k, day, ln) => ({ src: `photos/trip/${k}.jpg`, th: `photos/trip/${k}.jpg`, alt: TALT[k], day, ln });
   return { kind: "his", season: "leaves", stops: TRIP.map(q => ({ n: q.n, at: XY(...q.at), side: q.side, by: q.by, tag: `${q.d} Nov`, pics: q.pics.map(k => pic(k, `${q.n === "Mount Fuji" ? "16 to 18 November" : fmt(utc(2026, 11, q.d), { weekday: "long", day: "numeric", month: "long" })}. ${TIN(q.by)}`, q.t)) })), legs: legs(), ends: [["Landed", XY(...T0)]], towns: TWN.map(([n, a, b, x, y]) => [n, XY(a, b), x, y]), order: [1, 4, 12, 7, 3, 9, 10, 5, 6, 8, 2, 11], key: ["Road trip", "Trains, coach and on foot"], back: ["Back to the planner", "Planner"],
-    cover: { ...pic("cover"), h: "Devansh's Trip", ln: "Everyone goes to Tokyo. I went the other way.", nums: [[12, "stops"], [5, "days by car"], [8, "km on foot"]] }, end: { ...pic("lake"), h: "That was mine", ln: "The only bit of Tokyo I saw was the platform. Where would you go?", go: [["like", "Plan a trip like this"], ["own", "Start my own"]] } };
+    cover: { ...pic("cover"), h: "Devansh's Trip", ln: "Two weeks in November, from the Sea of Japan to Mount Fuji. Tokyo was where I changed trains.", nums: [[12, "stops"], [5, "days by car"], [8, "km on foot"]] }, end: { ...pic("lake"), h: "That was my trip", ln: "Five days by car, 8 km on foot, and trains and a coach for the rest. You can plan your own from here.", go: [["like", "Plan a trip like this"], ["own", "Start my own"]] } };
 }
 // The trip on screen in the planner: one photo for each day, the same ones as on the Days step.
 function ownTrip() {
