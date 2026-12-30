@@ -12,7 +12,7 @@ const TRIP = [
   { n: "The Nakasendo", d: 11, by: "walk", at: [137.596, 35.577], pics: ["trail", "shiba", "stream", "kettle", "board"], t: "I walked the 8 km to Tsumago, ringing the bells that warn off bears. There's a teahouse on the way where volunteers make tea for free." },
   { n: "Mount Kurama", d: 13, by: "train", at: [135.771, 35.118], pics: ["kurama", "steps"], side: 1, t: "I returned the car and took the train to Kyoto. Half an hour north of the city, a path crosses this mountain over bare cedar roots." },
   { n: "Nara", d: 14, by: "train", at: [135.843, 34.685], pics: ["deer", "inari"], side: 1, t: "Deer walk freely around the park, and the bronze Buddha here is about 15 metres tall. I stopped at Fushimi Inari's orange gates on the way back." },
-  { n: "Arashiyama", d: 15, by: "train", at: [135.674, 35.016], pics: ["lunch", "leaves"], side: -1, t: "It rained, so I had lunch inside a Zen temple. The monks' food has no meat or fish in it, which made it easy for me as a vegetarian." },
+  { n: "Arashiyama", d: 15, by: "train", at: [135.674, 35.016], pics: ["lunch", "leaves"], side: -1, t: "It rained, so I had lunch inside a Zen temple. The kitchen has no meat or fish and is in the Michelin Guide. Probably the best vegan meal I had in Japan." },
   { n: "Mount Fuji", d: 16, by: "bus", at: [138.765, 35.51], pics: ["fuji", "cone", "ramen"], side: -1, t: "I stayed two nights in case of cloud. The mountain was out on the first evening, hidden the next day, and clear again on my last morning." }
 ];
 const T0 = [140.39, 35.77], TEND = { by: "bus", at: T0 }, TK = [139.77, 35.71], KY = [135.76, 34.985], NG = [136.88, 35.17], TA = i => TRIP[i].at;
