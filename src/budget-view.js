@@ -33,6 +33,7 @@ let tick2 = 0;
 function count(to) { cancelAnimationFrame(tick2); const el = $("#sum"), from = shown || to, t0 = performance.now(); shown = to; if (CALM || from === to) { el.textContent = money(to); return; } (function run(t) { const k = Math.min(1, (t - t0) / 320); el.textContent = money(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) tick2 = requestAnimationFrame(run); })(t0); }
 // Update every number without rebuilding the controls, so a slider can be dragged smoothly.
 function tally() {
+  if (shown) countAct("play with budget");
   const R = cur.r, x = budget(R, B, o), was = shown, N = R.nights, set = (k, v) => { const e = $("#v-" + k); if (e) { e.textContent = v; const i = $(`[data-r="${k}"]`); if (i) { i.setAttribute("aria-valuetext", v); i.style.setProperty("--p", i.value / i.max * 100 + "%"); } } }, half = v => v % 1 ? `${Math.floor(v) || ""}\u00bd` : `${v}`;
   count(x.each); const by = $("#by"), d = x.each - was; if (was && Math.abs(d) > 50) { by.hidden = false; by.className = d > 0 ? "mi" : "pl"; by.textContent = `${d > 0 ? "+" : "\u2212"}${money(Math.abs(d))}`; by.style.animation = "none"; by.offsetWidth; by.style.animation = ""; }
   $("#sub").textContent = `${B.people > 1 ? `${money(x.each * B.people)} for ${B.people === 2 ? "both" : `all ${B.people}`} of you. ` : ""}${pl(N, "night")}, ${money((x.each - B.fly - B.shop) / N)} a day${B.fly ? "" : ". Flights not added yet"}`;
