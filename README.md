@@ -22,10 +22,10 @@ Plan a Japan trip around autumn leaves, cherry blossom, snow or summer. Tap the 
 - `src/budget.js`, `src/budget-view.js`: typical prices, what each choice costs, and the budget window
 - `src/photos.js`: a photo for each place in each season, with credits
 - `src/shots.js`: a photo for every day, tied to the line of the plan it shows. No photo repeats in a trip. `test/photos.html` shows them all beside their plans
-- `src/count.js`: anonymous visit counts, off until an ID is set
+- `src/count.js`: anonymous visit counts
 - `src/app.js`, `src/app.css`: the app
 
-No accounts, no cookies, no build step. If a website ID is set in `src/count.js`, visits are counted anonymously with Umami: which steps people open and a few button presses, never the trip itself. `node test/run.js` runs the checks.
+No accounts, no cookies, no build step. Visits are counted anonymously with Umami: which steps people open and a few button presses, never the trip itself. `node test/run.js` runs the checks.
 
 ## Credits
 

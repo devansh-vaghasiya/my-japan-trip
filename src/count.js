@@ -1,6 +1,6 @@
-// Anonymous visit counts, through Umami. Nothing is loaded or sent until a website ID is set here.
+// Anonymous visit counts, through Umami. Empty the website ID to switch it off.
 // What is sent: the name of the step someone opens and a few button presses. The trip itself lives in the address bar and is never sent.
-const COUNT = { id: "", host: "devansh-vaghasiya.github.io", script: "https://cloud.umami.is/script.js" };
+const COUNT = { id: "f1bf01be-7d0f-4650-be06-9608243c1c2f", host: "devansh-vaghasiya.github.io", script: "https://cloud.umami.is/script.js" };
 const counted = new Set(); let waiting = [], mine = false;
 // Opening the app once with ?me at the end of the address stops counting this browser. ?me=off starts again.
 try { const m = new URLSearchParams(location.search).get("me"); if (m !== null) m === "off" ? localStorage.removeItem("japan-me") : localStorage.setItem("japan-me", "1"); mine = !!localStorage.getItem("japan-me"); } catch { }
