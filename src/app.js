@@ -26,17 +26,23 @@ function read() {
 // Moving around ----------------------------------------------------------
 const can = i => i === 0 || (o.season && (i < 3 || !!cur));
 function go(i) {
-  if (i >= 3 && !cur && ALL.size) pick(best().t, true); if (!can(i)) return; step = i; shut(); STEPS.forEach(([k], j) => { $("#s-" + k).hidden = j !== i; }); $("#s-" + STEPS[i][0]).scrollTop = 0; paint(); save(); if (i !== 0) { const h = $("#s-" + STEPS[i][0] + " h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.style.outline = "none"; } }
+  if (i >= 3 && !cur && ALL.size) pick(best().t, true); if (!can(i)) return; step = i; shut(); leaveTrip(); STEPS.forEach(([k], j) => { $("#s-" + k).hidden = j !== i; }); $("#s-" + STEPS[i][0]).scrollTop = 0; paint(); save(); if (i !== 0) { const h = $("#s-" + STEPS[i][0] + " h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); h.style.outline = "none"; } }
 }
 function chrome() {
+  if (touring) return tripChrome();
   $("#steps").innerHTML = STEPS.map(([, n], i) => `<button type="button" data-i="${i}"${i === step ? ' aria-current="step"' : ""}${can(i) || (i >= 3 && ALL.size) ? "" : " disabled"}>${n}</button>`).join("");
   $("#back").hidden = step === 0; $("#where").innerHTML = `<span class="w">${STEPS[step][1]}, step </span>${step + 1} of ${STEPS.length}`; const nx = $("#next"); nx.disabled = !o.season || (step === 1 && !o.likes.length); nx.hidden = step === 6; nx.textContent = ["Next: what you love", "Next: pick dates", cur ? "See the route" : "Pick for me", "See my days", "Work out the cost", "Packing list"][step] || "";
   const p = $("#pts"); p.hidden = !cur || step < 2; if (cur) p.innerHTML = `${cur.points} <small>points</small>`; $("#cash").hidden = STEPS[step][0] === "cost"; $("#cash").innerHTML = cur ? `${short(budget(cur.r, B, o).each)} <small>each</small>` : "Budget";
 }
-$("#steps").onclick = e => { const b = e.target.closest("[data-i]"); if (b) go(+b.dataset.i); }; $("#back").onclick = () => go(step - 1); $("#next").onclick = () => go(step + 1); $("#home").onclick = () => go(0); $("#pts").onclick = () => go(2);
+$("#steps").onclick = e => { const b = e.target.closest("[data-i]"); if (b) go(+b.dataset.i); }; $("#back").onclick = () => touring ? go(step) : go(step - 1); $("#next").onclick = () => touring ? tripNext() : go(step + 1); $("#home").onclick = () => go(0); $("#pts").onclick = () => go(2); $("#his").onclick = () => trip(0);
 // The budget opens from anywhere. With nothing planned yet, it starts on an example autumn trip.
 $("#cash").onclick = () => { if (cur || (ALL.size && scanned)) return go(5); if (!o.season) o.season = "leaves"; if (!o.likes.length) o.likes = ["c", "s", "f", "w"]; tell("Working out a trip to price"); scanAll(() => go(5)); };
 function paint() { countStep(STEPS[step][1].toLowerCase()); document.documentElement.dataset.season = o.season || "leaves"; chrome();[season, likes, dates, route, daysView, budgetView, ready][step](); }
+
+// Places, stays and days someone changed by hand. They belong to one route, so picking a season or changing what you love starts again without them.
+const changed = () => o.must.length > 0 || o.skip.length > 0 || Object.keys(o.stay).length > 0 || Object.keys(o.alt).length > 0;
+const unpin = () => { const had = changed(); o.must = []; o.skip = []; o.stay = {}; o.alt = {}; B.bed = {}; return had; };
+function fresh() { const had = unpin(); o.date = ""; month = ""; whole = false; dayI = 0; cur = null; scanAll(); if (had) tell("Starting fresh, without your earlier changes"); }
 
 // 1. Season --------------------------------------------------------------
 const COVER = { leaves: ["kyoto-leaf", "September to early December"], blossom: ["fuji-bloom", "Late January to early May"], snow: ["takayama-snow", "December to March"], summer: ["hirosaki-green", "July and August"], any: ["hiroshima-green", "Any time of year"] };
@@ -44,7 +50,7 @@ function season() {
   if (!$("#panels").children.length) $("#panels").innerHTML = Object.entries(COVER).map(([k, [p, w]]) => `<button type="button" class="panel ph" data-k="${k}">${img(p, 960, "")}<span>${SEASONS[k].n}<small>${w}</small></span></button>`).join("");
   $$(".panel").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === o.season));
 }
-$("#panels").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; countAct("pick season", { season: b.dataset.k }); if (o.season !== b.dataset.k) { o.season = b.dataset.k; o.date = ""; o.must = []; o.skip = []; o.stay = {}; o.alt = {}; cur = null; scanAll(); } go(1); };
+$("#panels").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; countAct("pick season", { season: b.dataset.k }); o.season = b.dataset.k; fresh(); go(1); };
 
 // 2. Likes ---------------------------------------------------------------
 const TILE = { c: "takayama-green", s: "nara-green", f: "kurobe:7", w: "kumano-leaf", o: "kakunodate-snow", t: "sendai-green", a: "x-city", i: "okinawa-green" };
@@ -57,7 +63,7 @@ function likes() {
   $("#opts").innerHTML = TOG.map(([k, n]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${o[k]}">${n}</button>`).join("") + `<label>Fly into ${sel("inn", o.inn)}</label><label>and home from ${sel("out", o.out, 1)}</label>`;
   $("#inn").onchange = e => { o.inn = e.target.value; redo(); }; $("#out").onchange = e => { o.out = e.target.value; redo(); };
 }
-const redo = () => { cur = null; scanAll(); chrome(); save(); };
+const redo = () => { if (unpin()) tell("New choices, so a new route"); dayI = 0; cur = null; scanAll(); chrome(); save(); };
 $("#tiles").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; o.likes = o.likes.includes(k) ? o.likes.filter(x => x !== k) : [...o.likes, k]; likes(); redo(); };
 $("#opts").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; const k = b.dataset.t; o[k] = !o[k]; likes(); $(`#opts [data-t="${k}"]`).focus(); if (k === "veg") save(); else redo(); };
 
@@ -69,10 +75,11 @@ function scanAll(then) {
   if (!month || !DATES.some(t => iso(t).startsWith(month))) month = ""; if (!month) chosen = false; let i = 0;
   (function run() { if (me !== job) return; const end = performance.now() + 26; while (i < q.length && performance.now() < end) { const x = play(o, q[i++]); if (x) ALL.set(x.t, x); } if (o.date && !cur && ALL.has(fromIso(o.date))) { cur = ALL.get(fromIso(o.date)); before = new Set(cur.items.filter(x => x.ok).map(x => x.id)); if (step >= 2) paint(); } if (step === 2) grids(); if (i < q.length) return setTimeout(run); scanned = true; if (!ALL.size) { o.must = []; o.stay = {}; tell("Not enough nights for all that, so I cleared your changes"); return scanAll(then); } if (!chosen && !cur) { month = iso(best().t).slice(0, 7); chosen = true; } if (step === 2) dates(); chrome(); then && then(); })();
 }
+$("#unkeep").onclick = () => { unpin(); cur = null; o.date = ""; scanAll(); dates(); save(); tell("Starting fresh"); };
 const ready2 = () => scanned;
 function dates() {
   $("#nights").textContent = pl(o.nights, "night"); const S = SEASONS[o.season], b = ready2() && best();
-  $("#calHint").textContent = !ready2() ? "Working out every date\u2026" : `Each number is your ${o.season === "summer" ? "days of cooler air" : o.season === "any" ? "days in season" : o.season === "leaves" ? "days of autumn colour" : o.season === "blossom" ? "days of blossom" : "days of snow"}, out of ${o.nights}. The star is the best all-round date.`;
+  $("#calHint").textContent = !ready2() ? "Working out every date\u2026" : `Each number is your ${o.season === "summer" ? "days of cooler air" : o.season === "any" ? "days in season" : o.season === "leaves" ? "days of autumn colour" : o.season === "blossom" ? "days of blossom" : "days of snow"}, out of ${o.nights}. The star is the best all-round date.`; $("#kept").hidden = !changed();
   const M = [...new Set(DATES.map(t => iso(t).slice(0, 7)))]; if (!month) month = iso(cur ? cur.t : b ? b.t : DATES[0]).slice(0, 7); if (!M.includes(month)) month = M[0]; const at0 = Math.max(0, Math.min(M.indexOf(month), M.length - 2)), seen = innerWidth > 1180 ? M.slice(at0, at0 + 2) : [month];
   $("#months").innerHTML = M.map(m => { const v = Math.max(0, ...DATES.filter(t => iso(t).startsWith(m) && ALL.has(t)).map(t => ALL.get(t).days)); return `<button type="button" data-m="${m}" aria-pressed="${seen.includes(m)}" aria-label="${fmt(fromIso(m + "-01"), { month: "long" })}, up to ${v} of ${o.nights} days">${fmt(fromIso(m + "-01"), { month: "short" })}<i style="--v:${v / o.nights * 100}%"></i></button>`; }).join("");
   grids(); list();
@@ -158,7 +165,7 @@ function route() {
   map(); const R = cur.r, ok = RULES().filter(x => x[0]).length;
   $("#stops").innerHTML = `<div class="sums"><span><b>${sightseeing(R)}</b> of ${R.nights} days for sightseeing</span><span><b>${R.stops.length}</b> places</span><span><b>${Math.round(R.hours)}</b> hours of travel</span></div><div class="opts" style="margin-bottom:6px"><div class="nights sm"><button type="button" data-all="-1" aria-label="One night less in all">&minus;</button><b>${pl(R.nights, "night")}</b><button type="button" data-all="1" aria-label="One night more in all">+</button></div><button class="lnk" type="button" data-rules>${ok} of 5 trip rules met</button></div>` + R.stops.map((s, i) => { const [low, good] = STAY[s.id]; return `<div class="leg">${i ? `${s.by}, ${hrs(s.h)}` : `Land in ${GATES[R.gIn][0]}, then ${hrs(s.h)}`}</div><div class="st"><button class="open" type="button" data-p="${s.id}" aria-label="More about ${s.p.n}"><div class="ph">${img(shot(s.p, s.from), 500, "")}</div></button><button class="open" type="button" data-p="${s.id}"><h3>${i + 1}. ${s.p.n}</h3><p>${dm(s.from)} to ${dm(s.to)}</p><span class="tag${s.show >= LIT ? " on" : ""}">${state(s)}</span></button><div class="ctl"><div class="nights sm"><button type="button" data-stay="${s.id}" data-n="${s.n - 1}" aria-label="One night less in ${s.p.n}"${s.n <= low ? ' class="no"' : ""}>&minus;</button><b>${pl(s.n, "night")}</b><button type="button" data-stay="${s.id}" data-n="${s.n + 1}" aria-label="One night more in ${s.p.n}">+</button></div>${s.n < good ? `<small>${good} is better</small>` : ""}<button class="lnk" type="button" data-swap="${s.id}">Swap</button></div></div>`; }).join("") + `<div class="leg" style="padding-bottom:10px">Home from ${GATES[R.gOut][0]}, ${hrs(R.home)} away</div>${o.must.length || o.skip.length || Object.keys(o.stay).length ? `<button class="lnk" type="button" data-clear>Undo my changes</button>` : ""}`;
 }
-$("#zoom").onclick = () => { whole = !whole; map(); }; addEventListener("resize", () => { if (step === 3 && cur) map(); if (step === 2) grids(); });
+$("#zoom").onclick = () => { whole = !whole; map(); }; addEventListener("resize", () => { if (touring) return; if (step === 3 && cur) map(); if (step === 2) grids(); });
 $("#map").onclick = e => { const g = e.target.closest("[data-p]"); if (g) place(g.dataset.p); }; $("#map").onkeydown = e => { const g = e.target.closest("[data-p]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); place(g.dataset.p); } };
 $("#stops").onclick = e => { const n = e.target.closest("[data-stay]"), all = e.target.closest("[data-all]"); if (n) { const id = n.dataset.stay, up = +n.dataset.n > cur.r.stops.find(s => s.id === id).n; setStay(id, +n.dataset.n); const b = $$(`[data-stay="${id}"]`)[up ? 1 : 0]; if (b) b.focus({ preventScroll: true }); return; } if (all) { setNights(o.nights + +all.dataset.all); const b = $(`[data-all="${all.dataset.all}"]`); if (b) b.focus({ preventScroll: true }); return; } if (e.target.closest("[data-rules]")) return open(`<div class="bd"><h2>What makes a good trip</h2><p style="margin:8px 0 6px">Every route follows these. If you change something, you'll see which one it breaks.</p>${RULES().map(q => `<div class="it${q[0] ? " ok" : ""}"><i></i><b>${q[1]}</b><span></span><div style="grid-column:2/4;color:var(--soft)">${q[2]}</div></div>`).join("")}</div>`); const s = e.target.closest("[data-swap]"), p = e.target.closest("[data-p]"); if (s) return swap(s.dataset.swap); if (p) return place(p.dataset.p); if (e.target.closest("[data-clear]")) return again({ ...o, must: [], skip: [], stay: {} }); };
 
@@ -183,7 +190,7 @@ function daysView() {
 }
 $("#strip").onclick = e => { const b = e.target.closest("[data-i]"); if (b) { dayI = +b.dataset.i; daysView(); $(`#strip [data-i="${dayI}"]`).focus({ preventScroll: true }); } }; $("#day").onclick = e => { if (e.target.closest("[data-alt]")) { countAct("try another day"); const d = days(cur.r, o)[dayI], key = d.s.id + d.k, seen = daysView.seen[key] = daysView.seen[key] || new Set(); seen.add(d.plan); let n = d.more.filter(i => !seen.has(i)); if (!n.length) { seen.clear(); seen.add(d.plan); n = d.more; } o.alt[key] = n[0]; daysView(); save(); const q = $("[data-alt]"); if (q) q.focus(); return; } const b = e.target.closest("[data-go]"); if (b) { dayI += +b.dataset.go; daysView(); const n = $(`#day [data-go="${b.dataset.go}"]`); if (n) n.focus(); } };
 daysView.seen = {}; let sx = 0; $("#day").ontouchstart = e => { sx = e.touches[0].clientX; }; $("#day").ontouchend = e => { const d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 50) { const n = dayI + (d < 0 ? 1 : -1); if (n >= 0 && n <= cur.r.nights) { dayI = n; daysView(); } } };
-addEventListener("keydown", e => { if (step === 4 && !D.open && cur && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const n = dayI + (e.key === "ArrowRight" ? 1 : -1); if (n >= 0 && n <= cur.r.nights) { dayI = n; daysView(); } } });
+addEventListener("keydown", e => { if (!touring && step === 4 && !D.open && cur && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { const n = dayI + (e.key === "ArrowRight" ? 1 : -1); if (n >= 0 && n <= cur.r.nights) { dayI = n; daysView(); } } });
 
 // 6. Budget is in budget-view.js. 7. Pack ----------------------------------------------------------------
 let DONE = new Set(); try { DONE = new Set(JSON.parse(localStorage.getItem("japan-done") || "[]")); } catch { }
@@ -214,5 +221,5 @@ function burst(n) {
 function fall() { cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => b.y < cv.height + 20); for (const b of bits) { b.y += b.v; b.s += b.w; b.x += Math.sin(b.s) * 1.3; cx.save(); cx.translate(b.x, b.y); cx.rotate(b.s); cx.fillStyle = b.c; cx.beginPath(); if (o.season === "snow") { cx.arc(0, 0, b.r * .5, 0, 7); cx.strokeStyle = "#9dbbd6"; cx.lineWidth = 1; cx.stroke(); } else cx.ellipse(0, 0, b.r, b.r * .55 * Math.abs(Math.cos(b.s * .7)) + 1, 0, 0, 7); cx.fill(); cx.restore(); } run = bits.length ? requestAnimationFrame(fall) : 0; }
 function tell(m) { const s = $("#say"); s.textContent = m; s.classList.add("on"); clearTimeout(tell.t); tell.t = setTimeout(() => s.classList.remove("on"), 2600); }
 
-function boot() { const ok = read(); if (!ok) step = 0; if (o.season) scanAll(); const want = step; if (want > 2 && o.date) { cur = play(o, fromIso(o.date)); if (cur) before = new Set(cur.items.filter(i => i.ok).map(i => i.id)); else step = 2; } else if (want > 2) step = 2; STEPS.forEach(([k], j) => { $("#s-" + k).hidden = j !== step; }); paint(); }
-addEventListener("hashchange", () => { cur = null; boot(); }); budgetEvents(); boot();
+function boot() { const t = location.hash.match(/^#trip(?:=(\d+))?$/); if (t) return trip(+t[1] || 0); leaveTrip(); const ok = read(); if (!ok) step = 0; if (o.season) scanAll(); const want = step; if (want > 2 && o.date) { cur = play(o, fromIso(o.date)); if (cur) before = new Set(cur.items.filter(i => i.ok).map(i => i.id)); else step = 2; } else if (want > 2) step = 2; STEPS.forEach(([k], j) => { $("#s-" + k).hidden = j !== step; }); paint(); }
+addEventListener("hashchange", () => { cur = null; boot(); }); budgetEvents(); tripEvents(); boot();

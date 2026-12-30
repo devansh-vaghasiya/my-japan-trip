@@ -8,26 +8,27 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23b3261e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="src/app.css?13">
+<link rel="stylesheet" href="src/app.css?14">
 </head>
 <body>
 <header class="head"><button class="logo" id="home" type="button">Japan in season</button><nav class="steps" id="steps" aria-label="Steps"></nav><button class="pts" id="pts" type="button" hidden></button><button class="pts cash" id="cash" type="button"></button></header>
 <main id="main">
-  <section id="s-season" class="scr" aria-labelledby="h-season"><h1 id="h-season">What do you want to see?</h1><div class="panels" id="panels"></div></section>
+  <section id="s-season" class="scr" aria-labelledby="h-season"><h1 id="h-season">What do you want to see?</h1><div class="panels" id="panels"></div><button class="his" id="his" type="button"><i></i><span>Explore Devansh's Trip</span></button></section>
   <section id="s-likes" class="scr" aria-labelledby="h-likes" hidden><div class="bar"><h2 id="h-likes">What do you love?</h2><p id="likesN"></p></div><div class="tiles" id="tiles"></div><div class="opts" id="opts"></div></section>
   <section id="s-dates" class="scr two" aria-labelledby="h-dates" hidden>
-    <div class="cal"><div class="bar"><h2 id="h-dates">Tap the day you land</h2><div class="nights"><button type="button" data-n="-1" aria-label="One night less">&minus;</button><b id="nights"></b><button type="button" data-n="1" aria-label="One night more">+</button></div></div><p class="hint" id="calHint"></p><div class="months" id="months" role="group" aria-label="Months"></div><div class="grids" id="grids"></div><div class="pop" id="pop" role="status" hidden></div></div>
+    <div class="cal"><div class="bar"><h2 id="h-dates">Tap the day you land</h2><div class="nights"><button type="button" data-n="-1" aria-label="One night less">&minus;</button><b id="nights"></b><button type="button" data-n="1" aria-label="One night more">+</button></div></div><p class="hint" id="calHint"></p><p class="kept" id="kept" hidden>These dates keep the changes you made to your route. <button class="lnk" id="unkeep" type="button">Let the app choose</button></p><div class="months" id="months" role="group" aria-label="Months"></div><div class="grids" id="grids"></div><div class="pop" id="pop" role="status" hidden></div></div>
     <aside class="list" id="list" aria-live="polite"></aside>
   </section>
   <section id="s-route" class="scr two" aria-labelledby="h-route" hidden><div class="mapw"><svg id="map" role="group" aria-label="Map of your route. Each place is a button."></svg><button class="btn sm" id="zoom" type="button"></button></div><div class="stops"><div class="bar"><h2 id="h-route">Your route</h2></div><div id="stops"></div></div></section>
   <section id="s-days" class="scr" aria-label="Your days" hidden><div class="day" id="day"></div><div class="strip" id="strip" role="group" aria-label="Days"></div></section>
   <section id="s-cost" class="scr" aria-labelledby="h-cost" hidden><div class="bud"><aside class="tot"><div id="tt"></div><div id="br"></div></aside><div id="ctls"></div></div></section>
   <section id="s-ready" class="scr" aria-labelledby="h-ready" hidden><div class="bar"><h2 id="h-ready">Ready to go?</h2><p id="readyN"></p></div><div class="ready" id="ready"></div></section>
+  <section id="s-trip" class="scr" aria-label="Devansh's Trip" hidden><div class="tour"><div class="mapw"><svg id="tmap" role="img" aria-label="Map of Devansh's route"></svg><p class="key"><span><i class="car"></i>Road trip</span><span><i></i>Trains, coach and on foot</span></p></div><div class="ph scene" id="scene"></div></div><div class="strip" id="tstrip" role="group" aria-label="Stops"></div></section>
 </main>
 <footer class="foot"><button class="btn" id="back" type="button">Back</button><span id="where"></span><button class="btn p" id="next" type="button"></button></footer>
 <dialog id="sheet"></dialog>
 <canvas id="fall" aria-hidden="true"></canvas>
 <div id="say" role="status"></div>
-<script src="src/places.js?13"></script><script src="src/plans.js?13"></script><script src="src/coast.js"></script><script src="src/photos.js?13"></script><script src="src/engine.js?13"></script><script src="src/shots.js?13"></script><script src="src/score.js?13"></script><script src="src/budget.js?13"></script><script src="src/budget-view.js?13"></script><script src="src/count.js?13"></script><script src="src/app.js?13"></script>
+<script src="src/places.js?14"></script><script src="src/plans.js?14"></script><script src="src/coast.js"></script><script src="src/photos.js?14"></script><script src="src/engine.js?14"></script><script src="src/shots.js?14"></script><script src="src/score.js?14"></script><script src="src/budget.js?14"></script><script src="src/budget-view.js?14"></script><script src="src/count.js?14"></script><script src="src/trip.js?14"></script><script src="src/app.js?14"></script>
 </body>
 </html>
