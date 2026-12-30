@@ -103,7 +103,6 @@ const PHOTOS = {
   "yudanaka-leaf": ["26/Nagano-Autumn_reflected_on_the_surface_of_the_water_(Kidoike_Shiga_Kogen)-xl.jpg", "Kido Pond, Shiga Kogen", "koichi_hayakawa", "CC BY 4.0"],
   "yudanaka-snow": ["b6/JapaneseMacaqueM2216.jpg", "A snow monkey in its bath", "Fg2", "Public domain"],
   "yufuin-green": ["95/Lake_Kinrin_in_Yufuin,_Oita_-_Aug_24,_2018_(1).jpg", "Lake Kinrin", "HyunJae Park", "Public domain"],
-  "x-food": ["65/Kaiseki_Kai_Tsugaru_Owani_Onsen_Aomori_pref_Japan04s.jpg", "Dinner at a hot spring inn", "663highland", "CC BY 2.5"],
   "x-city": ["c5/Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg", "Shibuya crossing", "Benh LIEU SONG", "CC BY-SA 2.0"],
   "kiso-leaf": ["own/trail.jpg", "The Nakasendo in November", "Devansh Vaghasiya", ""],
   "kyoto-leaf2": ["own/kurama.jpg", "Up to Kurama's temple", "Devansh Vaghasiya", ""],

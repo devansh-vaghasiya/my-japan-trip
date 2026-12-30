@@ -47,10 +47,11 @@ function season() {
 $("#panels").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; countAct("pick season", { season: b.dataset.k }); if (o.season !== b.dataset.k) { o.season = b.dataset.k; o.date = ""; o.must = []; o.skip = []; o.stay = {}; o.alt = {}; cur = null; scanAll(); } go(1); };
 
 // 2. Likes ---------------------------------------------------------------
-const TILE = { c: "takayama-green", s: "nara-green", f: "x-food", w: "kumano-leaf", o: "kakunodate-snow", t: "sendai-green", a: "x-city", i: "okinawa-green" };
+const TILE = { c: "takayama-green", s: "nara-green", f: "kurobe:7", w: "kumano-leaf", o: "kakunodate-snow", t: "sendai-green", a: "x-city", i: "okinawa-green" };
 const TOG = [["quiet", "Fewer crowds"], ["easy", "Short travel days"], ["car", "Happy to drive"], ["veg", "Vegetarian"]];
 function likes() {
   if (!$("#tiles").children.length) $("#tiles").innerHTML = LIKES.map(([k, n]) => `<button type="button" class="tile ph" data-k="${k}">${img(TILE[k], 500, "")}<i></i><b>${n}</b></button>`).join("");
+  const ft = $('.tile[data-k="f"]'), fk = o.veg ? "tokyo:30" : TILE.f; if (ft.dataset.p !== fk) { ft.dataset.p = fk; (ft.querySelector("img") || ft.querySelector("i")).insertAdjacentHTML("beforebegin", img(fk, 500, "")); if (ft.querySelectorAll("img")[1]) ft.querySelectorAll("img")[1].remove(); }
   $$(".tile").forEach(b => b.setAttribute("aria-pressed", o.likes.includes(b.dataset.k))); $("#likesN").textContent = o.likes.length ? `${o.likes.length} picked` : "Pick two to four";
   const sel = (id, v, same) => `<select id="${id}">${same ? `<option value="same">the same airport</option>` : ""}${Object.entries(GATES).map(([k, g]) => `<option value="${k}"${k === v ? " selected" : ""}>${g[0]}</option>`).join("")}</select>`;
   $("#opts").innerHTML = TOG.map(([k, n]) => `<button type="button" class="chip" data-t="${k}" aria-pressed="${o[k]}">${n}</button>`).join("") + `<label>Fly into ${sel("inn", o.inn)}</label><label>and home from ${sel("out", o.out, 1)}</label>`;
@@ -176,7 +177,7 @@ function swap(id) {
 
 // 5. Days ----------------------------------------------------------------
 function daysView() {
-  const L = days(cur.r, o); dayI = Math.min(dayI, L.length - 1); const d = L[dayI], s = d.s, R = cur.r, p = s ? s.p : R.stops[R.stops.length - 1].p, t = d.t, pics = pictures(L), pic = pics[dayI], k = pic && pic.k, w = weather(p, t);
+  const L = days(cur.r, o); dayI = Math.min(dayI, L.length - 1); const d = L[dayI], s = d.s, R = cur.r, p = s ? s.p : R.stops[R.stops.length - 1].p, t = d.t, pics = pictures(L, o), pic = pics[dayI], k = pic && pic.k, w = weather(p, t);
   $("#day").innerHTML = `<div class="plan"><p>Day ${dayI + 1}, ${fmt(t, { weekday: "long", day: "numeric", month: "long" })}</p><h2>${d.home ? "Home" : p.n}</h2><div class="ti"><h3>${d.title}</h3>${d.more && d.more.length ? `<button class="btn sm" type="button" data-alt>Try another day</button>` : ""}</div><ol>${d.list.map(x => `<li class="${x.go ? "go" : ""}"><time>${x.at}</time><div><b>${x.a}</b>${x.go ? `<span>${hrs(x.h)[0].toUpperCase() + hrs(x.h).slice(1)}${x.d ? `. ${x.d}` : ""}</span>` : x.d ? `<span>${x.d}${x.from ? `, in ${x.from}` : ""}</span>` : ""}</div></li>`).join("")}</ol>${d.home ? "" : `<p class="eat"><b>${o.veg ? "Vegetarian" : "Eat"}</b> ${o.veg ? p.veg : p.eat}</p>`}</div><div class="ph">${k ? img(k, 1280) + credit(k, pic.at) : ""}<span class="wx">${w.hi}\u00b0 day, ${w.lo}\u00b0 night</span><div class="ar"><button type="button" data-go="-1" aria-label="Previous day"${dayI ? "" : " disabled"}>\u2039</button><button type="button" data-go="1" aria-label="Next day"${dayI < L.length - 1 ? "" : " disabled"}>\u203a</button></div></div>`;
   $("#strip").innerHTML = L.map((x, i) => `<button type="button" data-i="${i}" class="${x.s && lit(x.s, o, Math.round((x.t - x.s.from) / DAY)) ? "on" : ""}" aria-pressed="${i === dayI}" aria-label="Day ${i + 1}, ${x.home ? "home" : x.s.p.n}">${wd(x.t)} ${new Date(x.t).getUTCDate()}<b>${x.home ? "Home" : x.s.p.n}</b></button>`).join(""); const c = $(`#strip [data-i="${dayI}"]`); if (c) $("#strip").scrollLeft = c.offsetLeft - $("#strip").clientWidth / 2 + 40; const nx = pics[dayI + 1]; if (nx) new Image().src = src(nx.k, 1280);
 }
