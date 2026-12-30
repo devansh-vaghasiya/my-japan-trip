@@ -21,7 +21,7 @@ Plan a Japan trip around autumn leaves, cherry blossom, snow or summer. Tap the 
 - `src/score.js`: turns a route into the checklist and points
 - `src/budget.js`, `src/budget-view.js`: typical prices, what each choice costs, and the budget window
 - `src/photos.js`: a photo for each place in each season, with credits
-- `src/trip.js`: Devansh's own trip from November 2026, played stop by stop on the map. Photos in `photos/trip/`
+- `src/trip.js`: the player. It runs a trip stop by stop on the map: Devansh's own from November 2026 (photos in `photos/trip/`), or the one you've planned. A link ending in `p=play` opens a plan on Play
 - `src/shots.js`: a photo for every day, tied to the line of the plan it shows. No photo repeats in a trip. Food photos say whether there is meat or fish in them, and someone vegetarian never sees one that does. `test/photos.html` shows them all beside their plans
 - `src/count.js`: anonymous visit counts
 - `src/app.js`, `src/app.css`: the app
